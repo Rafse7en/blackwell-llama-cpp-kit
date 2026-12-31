@@ -1,0 +1,408 @@
+﻿diff --git a/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh b/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh
+index 837be2e..77c3272 100644
+--- a/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh
++++ b/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh
+@@ -40,7 +40,7 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_TQ2_0,    64, 1, 2, 8, 1, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+     CASE(GGML_TYPE_Q4_0,    128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_SMALL);
+-    CASE(GGML_TYPE_Q4_0,    128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_Q4_0,    128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q4_0,    128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q4_0,    128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q4_0,    128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+@@ -106,14 +106,14 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_Q3_K,     64, 1, 2, 5, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+     CASE(GGML_TYPE_Q4_K,    128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_SMALL);
+-    CASE(GGML_TYPE_Q4_K,    128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_Q4_K,    128, 1, 2, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q4_K,    128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q4_K,    128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q4_K,    128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q4_K,     64, 1, 2, 5, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+     CASE(GGML_TYPE_Q5_K,    128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_SMALL);
+-    CASE(GGML_TYPE_Q5_K,    128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_Q5_K,    128, 1, 2, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q5_K,    128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q5_K,    128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q5_K,    128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+@@ -121,7 +121,7 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_Q5_K,     64, 1, 2, 6, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+     CASE(GGML_TYPE_Q6_K,    128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_SMALL);
+-    CASE(GGML_TYPE_Q6_K,    128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_Q6_K,    128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q6_K,    128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q6_K,    128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_Q6_K,    128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+@@ -152,7 +152,7 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_IQ1_M,    64, 1, 2, 8, 1, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+     CASE(GGML_TYPE_IQ2_XXS, 128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_SMALL);
+-    CASE(GGML_TYPE_IQ2_XXS, 128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_IQ2_XXS, 128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_XXS, 128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_XXS, 128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_XXS, 128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+@@ -162,7 +162,7 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_IQ2_XXS,  64, 1, 2, 8, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+     CASE(GGML_TYPE_IQ2_XS,  128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_SMALL);
+-    CASE(GGML_TYPE_IQ2_XS,  128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_IQ2_XS,  128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_XS,  128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_XS,  128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_XS,  128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+@@ -172,7 +172,7 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_IQ2_XS,   64, 1, 2, 8, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+     CASE(GGML_TYPE_IQ2_S,   128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_SMALL);
+-    CASE(GGML_TYPE_IQ2_S,   128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_IQ2_S,   128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_S,   128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_S,   128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_S,   128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+@@ -181,7 +181,7 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_IQ2_S,    64, 1, 2, 7, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ2_S,    64, 1, 2, 8, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+-    CASE(GGML_TYPE_IQ3_XXS, 128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_IQ3_XXS, 128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ3_XXS, 128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ3_XXS, 128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ3_XXS, 128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+@@ -190,7 +190,7 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_IQ3_XXS,  64, 1, 2, 7, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ3_XXS,  64, 1, 2, 8, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+-    CASE(GGML_TYPE_IQ3_S,   128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_IQ3_S,   128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ3_S,   128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ3_S,   128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ3_S,   128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+@@ -200,7 +200,7 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_IQ3_S,    64, 1, 2, 8, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+     CASE(GGML_TYPE_IQ4_XS,  128, 1, 4, 1, 4, 0, GGML_CUDA_MMVQ_K_SMALL);
+-    CASE(GGML_TYPE_IQ4_XS,  128, 1, 1, 1, 4, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_IQ4_XS,  128, 1, 4, 1, 4, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ4_XS,  128, 1, 2, 2, 4, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ4_XS,  128, 1, 2, 3, 4, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ4_XS,  128, 1, 2, 4, 4, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+@@ -210,7 +210,7 @@ static constexpr __host__ __device__ ggml_cuda_mmvq_config ggml_cuda_mmvq_get_co
+     CASE(GGML_TYPE_IQ4_XS,   64, 1, 2, 8, 4, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+ 
+     CASE(GGML_TYPE_IQ4_NL,  128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_SMALL);
+-    CASE(GGML_TYPE_IQ4_NL,  128, 1, 1, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
++    CASE(GGML_TYPE_IQ4_NL,  128, 1, 4, 1, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ4_NL,  128, 1, 2, 2, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ4_NL,  128, 1, 2, 3, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+     CASE(GGML_TYPE_IQ4_NL,  128, 1, 2, 4, 2, 0, GGML_CUDA_MMVQ_K_DEFAULT);
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+index 3108d45..b52be73 100644
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -215,11 +215,17 @@ static __global__ void ggml_cuda_mmvq_kernel(
+     }
+ 
+ 
++    constexpr bool use_warp_per_row =
++        (type == GGML_TYPE_IQ2_S || type == GGML_TYPE_IQ3_S || type == GGML_TYPE_IQ4_NL || type == GGML_TYPE_IQ4_XS
++         || type == GGML_TYPE_Q4_0 || type == GGML_TYPE_Q4_K || type == GGML_TYPE_Q5_K || type == GGML_TYPE_Q6_K
++         || type == GGML_TYPE_IQ2_XXS || type == GGML_TYPE_IQ2_XS || type == GGML_TYPE_IQ3_XXS)
++        && ncols_dst == 1 && nwarps == rows_per_cuda_block && rows_per_cuda_block > 1;
++
+     [[maybe_unused]] float x_biases[ncols_dst]    = { 0.0f };
+     [[maybe_unused]] float gate_biases[ncols_dst] = { 0.0f };
+     [[maybe_unused]] float x_scales = 1.0f;
+     [[maybe_unused]] float gate_scales = 1.0f;
+-    if constexpr (has_fusion) {
++    if constexpr (has_fusion && !use_warp_per_row) {
+         // 1. Hide latency by prefetching bias, gates and scales here
+         // 2. load only on threads that won't die after partial sum calculation
+         const uint32_t channel_bias = ids ? channel_x : channel_dst;
+@@ -266,6 +272,274 @@ static __global__ void ggml_cuda_mmvq_kernel(
+     const block_q8_1 * y = ((const block_q8_1 *) vy) + sample_y*stride_sample_y + channel_y*stride_channel_y;
+     const int kbx_offset = sample_x*stride_sample_x + channel_x*stride_channel_x + row0*stride_row_x;
+ 
++    // Blackwell sm_120a Warp-Per-Row Quantized Decode Path (36-SM RTX 5060 Ti):
++    // 1) nthreads=128, I=4 -> each of 4 warps owns 1 row independently (0 SMEM, 0 __syncthreads(), minimal/0% tail idle).
++    // 2) IQ2_S / IQ3_S: 4-instr carry-free sign bit-hack + register-cached y[kby] shared across vx & vgate.
++    // 3) IQ4_NL / IQ4_XS: register-cached y[kby] shared across vx & vgate.
++    if constexpr (use_warp_per_row) {
++        const int warp_id = threadIdx.y;
++        const int lane    = threadIdx.x;
++        const int row     = row0 + warp_id;
++        if (uint32_t(row) >= nrows_dst) {
++            return;
++        }
++        constexpr int threads_per_blk = qi / vdr;
++        constexpr int blks_per_warp   = warp_size / threads_per_blk;
++        static_assert(warp_size % threads_per_blk == 0, "threads_per_blk must divide warp_size");
++        const int blk_in_warp = lane / threads_per_blk;
++        const int sub_in_blk  = lane % threads_per_blk;
++        const int kqs         = vdr * sub_in_blk;
++        int64_t r_off;
++        if constexpr (is_group) {
++            r_off = (int64_t)row_offset[warp_id];
++        } else {
++            r_off = (int64_t)sample_x*stride_sample_x + (int64_t)channel_x*stride_channel_x + (int64_t)row*stride_row_x;
++        }
++
++        float acc = 0.0f;
++        float acc_gate = 0.0f;
++
++        if constexpr (type == GGML_TYPE_IQ2_S) {
++            const int half_kqs = sub_in_blk;
++            const block_iq2_s * vx_row = reinterpret_cast<const block_iq2_s *>(vx) + r_off;
++            [[maybe_unused]] const block_iq2_s * vg_row = has_fusion ? (reinterpret_cast<const block_iq2_s *>(vgate) + r_off) : nullptr;
++            const uint2 * grid2 = reinterpret_cast<const uint2 *>(iq2s_grid);
++
++            auto iq2s_dot_fast = [&](const block_iq2_s * bq2, const int u[8], const float d8_1) -> float {
++                const uint32_t qs_packed    = uint32_t(get_int_b2(bq2->qs, half_kqs));
++                const uint32_t qh           = uint32_t(bq2->qh[half_kqs]);
++                const uint32_t signs_packed = uint32_t(get_int_b2(bq2->qs, QK_K/32 + half_kqs));
++                const uint8_t  sc           = bq2->scales[half_kqs];
++                const int      ls0          = sc & 0x0F;
++                const int      ls1          = sc >> 4;
++
++                int sumi0 = 0;
++                int sumi1 = 0;
++#pragma unroll
++                for (int l = 0; l < 4; ++l) {
++                    const uint32_t q_byte  = (qs_packed >> (8 * l)) & 0xFFu;
++                    const uint32_t qh_bits = ((qh << (8 - 2 * l)) & 0x300u);
++                    const uint2 gp = __ldg(grid2 + (q_byte | qh_bits));
++
++                    const uint32_t sb = (signs_packed >> (8 * l)) & 0xFFu;
++                    const uint32_t b0 = ((sb & 0x0Fu) * 0x00204081u) & 0x01010101u;
++                    const uint32_t b1 = ((sb >> 4)    * 0x00204081u) & 0x01010101u;
++                    const int gl = int((gp.x ^ (b0 * 0xFFu)) + b0);
++                    const int gh = int((gp.y ^ (b1 * 0xFFu)) + b1);
++
++                    if (l < 2) {
++                        sumi0 = ggml_cuda_dp4a(gl, u[2 * l + 0], sumi0);
++                        sumi0 = ggml_cuda_dp4a(gh, u[2 * l + 1], sumi0);
++                    } else {
++                        sumi1 = ggml_cuda_dp4a(gl, u[2 * l + 0], sumi1);
++                        sumi1 = ggml_cuda_dp4a(gh, u[2 * l + 1], sumi1);
++                    }
++                }
++                const int sumi = (sumi0 * ls0 + sumi1 * ls1 + (sumi0 + sumi1) / 2) / 4;
++                return (__half2float(bq2->d) * d8_1) * float(sumi);
++            };
++
++            for (int kbx = blk_in_warp; kbx < blocks_per_row_x; kbx += blks_per_warp) {
++                const int kby = kbx * (qk/QK8_1);
++                const block_q8_1 * y_blk = &y[kby + half_kqs];
++                int u[8];
++#pragma unroll
++                for (int k = 0; k < 8; ++k) {
++                    u[k] = get_int_b4(y_blk->qs, k);
++                }
++                const float d8_1 = __low2float(y_blk->ds);
++                acc += iq2s_dot_fast(vx_row + kbx, u, d8_1);
++                if constexpr (has_fusion) {
++                    if (use_gate) {
++                        acc_gate += iq2s_dot_fast(vg_row + kbx, u, d8_1);
++                    }
++                }
++            }
++        } else if constexpr (type == GGML_TYPE_IQ3_S) {
++            const int half_kqs = sub_in_blk;
++            const block_iq3_s * vx_row = reinterpret_cast<const block_iq3_s *>(vx) + r_off;
++            [[maybe_unused]] const block_iq3_s * vg_row = has_fusion ? (reinterpret_cast<const block_iq3_s *>(vgate) + r_off) : nullptr;
++
++            auto iq3s_dot_fast = [&](const block_iq3_s * bq3, const int u[8], const float d8_1) -> float {
++                const uint32_t q0 = uint32_t(get_int_b2(bq3->qs, kqs + 0));
++                const uint32_t q1 = uint32_t(get_int_b2(bq3->qs, kqs + 1));
++                const uint32_t qh = uint32_t(bq3->qh[half_kqs]);
++                const uint32_t signs_packed = uint32_t(get_int_b2(bq3->signs, half_kqs));
++
++                int sumi = 0;
++#pragma unroll
++                for (int l = 0; l < 4; ++l) {
++                    const uint32_t qp = (l < 2) ? (q0 >> (16 * l)) : (q1 >> (16 * (l - 2)));
++                    const uint32_t i0 = (qp & 0xFFu)        | ((qh << (8 - 2 * l)) & 0x100u);
++                    const uint32_t i1 = ((qp >> 8) & 0xFFu) | ((qh << (7 - 2 * l)) & 0x100u);
++                    const uint32_t g0 = __ldg(iq3s_grid + i0);
++                    const uint32_t g1 = __ldg(iq3s_grid + i1);
++
++                    const uint32_t sb = (signs_packed >> (8 * l)) & 0xFFu;
++                    const uint32_t b0 = ((sb & 0x0Fu) * 0x00204081u) & 0x01010101u;
++                    const uint32_t b1 = ((sb >> 4)    * 0x00204081u) & 0x01010101u;
++                    const int gl = int((g0 ^ (b0 * 0xFFu)) + b0);
++                    const int gh = int((g1 ^ (b1 * 0xFFu)) + b1);
++
++                    sumi = ggml_cuda_dp4a(gl, u[2 * l + 0], sumi);
++                    sumi = ggml_cuda_dp4a(gh, u[2 * l + 1], sumi);
++                }
++                sumi *= 1 + 2 * ((bq3->scales[kqs >> 2] >> ((kqs << 1) & 0x04)) & 0x0F);
++                return (__half2float(bq3->d) * d8_1) * float(sumi);
++            };
++
++            for (int kbx = blk_in_warp; kbx < blocks_per_row_x; kbx += blks_per_warp) {
++                const int kby = kbx * (qk/QK8_1);
++                const block_q8_1 * y_blk = &y[kby + half_kqs];
++                int u[8];
++#pragma unroll
++                for (int k = 0; k < 8; ++k) {
++                    u[k] = get_int_b4(y_blk->qs, k);
++                }
++                const float d8_1 = __low2float(y_blk->ds);
++                acc += iq3s_dot_fast(vx_row + kbx, u, d8_1);
++                if constexpr (has_fusion) {
++                    if (use_gate) {
++                        acc_gate += iq3s_dot_fast(vg_row + kbx, u, d8_1);
++                    }
++                }
++            }
++        } else if constexpr (type == GGML_TYPE_IQ4_NL && vdr == 2) {
++            const block_iq4_nl * vx_row = reinterpret_cast<const block_iq4_nl *>(vx) + r_off;
++            [[maybe_unused]] const block_iq4_nl * vg_row = has_fusion ? (reinterpret_cast<const block_iq4_nl *>(vgate) + r_off) : nullptr;
++
++            auto iq4nl_dot_fast = [&](const block_iq4_nl * bq4, const int u0, const int u1, const int u4, const int u5, const float d8_1) -> float {
++                const int2 v0 = get_int_from_table_16(get_int_b2(bq4->qs, kqs + 0), kvalues_iq4nl);
++                const int2 v1 = get_int_from_table_16(get_int_b2(bq4->qs, kqs + 1), kvalues_iq4nl);
++                int sumi = ggml_cuda_dp4a(v0.x, u0, 0);
++                sumi = ggml_cuda_dp4a(v0.y, u4, sumi);
++                sumi = ggml_cuda_dp4a(v1.x, u1, sumi);
++                sumi = ggml_cuda_dp4a(v1.y, u5, sumi);
++                return (__half2float(bq4->d) * d8_1) * float(sumi);
++            };
++
++            for (int kbx = blk_in_warp; kbx < blocks_per_row_x; kbx += blks_per_warp) {
++                const block_q8_1 * y_blk = &y[kbx];
++                const int * q8 = reinterpret_cast<const int *>(y_blk->qs) + kqs;
++                const int u0 = q8[0];
++                const int u1 = q8[1];
++                const int u4 = q8[4];
++                const int u5 = q8[5];
++                const float d8_1 = __low2float(y_blk->ds);
++                acc += iq4nl_dot_fast(vx_row + kbx, u0, u1, u4, u5, d8_1);
++                if constexpr (has_fusion) {
++                    if (use_gate) {
++                        acc_gate += iq4nl_dot_fast(vg_row + kbx, u0, u1, u4, u5, d8_1);
++                    }
++                }
++            }
++        } else if constexpr (type == GGML_TYPE_IQ4_XS && vdr == 4) {
++            const int sub = sub_in_blk; // kqs / 4
++            const block_iq4_xs * vx_row = reinterpret_cast<const block_iq4_xs *>(vx) + r_off;
++            [[maybe_unused]] const block_iq4_xs * vg_row = has_fusion ? (reinterpret_cast<const block_iq4_xs *>(vgate) + r_off) : nullptr;
++
++            auto iq4xs_dot_fast = [&](const block_iq4_xs * bq4, const int u[8], const float d8_1) -> float {
++                int sumi = 0;
++#pragma unroll
++                for (int j = 0; j < 4; ++j) {
++                    const int aux_q4 = get_int_b4(bq4->qs, kqs + j);
++                    const int2 v = get_int_from_table_16(aux_q4, kvalues_iq4nl);
++                    sumi = ggml_cuda_dp4a(v.x, u[j + 0], sumi);
++                    sumi = ggml_cuda_dp4a(v.y, u[j + 4], sumi);
++                }
++                const int ls = ((bq4->scales_l[kqs/8] >> (kqs & 0x04)) & 0x0F) | (((bq4->scales_h >> (kqs/2)) & 0x03) << 4);
++                sumi *= ls - 32;
++                return (__half2float(bq4->d) * d8_1) * float(sumi);
++            };
++
++            for (int kbx = blk_in_warp; kbx < blocks_per_row_x; kbx += blks_per_warp) {
++                const int kby = kbx * (qk/QK8_1);
++                const block_q8_1 * y_blk = &y[kby + sub];
++                int u[8];
++#pragma unroll
++                for (int k = 0; k < 8; ++k) {
++                    u[k] = get_int_b4(y_blk->qs, k);
++                }
++                const float d8_1 = __low2float(y_blk->ds);
++                acc += iq4xs_dot_fast(vx_row + kbx, u, d8_1);
++                if constexpr (has_fusion) {
++                    if (use_gate) {
++                        acc_gate += iq4xs_dot_fast(vg_row + kbx, u, d8_1);
++                    }
++                }
++            }
++        } else {
++            // Q4_0, Q4_K, Q5_K, Q6_K, IQ2_XXS, IQ2_XS, IQ3_XXS warp-per-row
++            for (int kbx = blk_in_warp; kbx < blocks_per_row_x; kbx += blks_per_warp) {
++                const int kby = kbx * (qk/QK8_1);
++                acc += vec_dot_q_cuda(vx, &y[kby], r_off + kbx, kqs);
++                if constexpr (has_fusion) {
++                    if (use_gate) {
++                        acc_gate += vec_dot_q_cuda(vgate, &y[kby], r_off + kbx, kqs);
++                    }
++                }
++            }
++        }
++
++        acc = warp_reduce_sum<warp_size>(acc);
++        if constexpr (has_fusion) {
++            if (use_gate) {
++                acc_gate = warp_reduce_sum<warp_size>(acc_gate);
++            }
++        }
++
++        if (lane == 0) {
++            float result = acc;
++            if constexpr (has_fusion) {
++                const uint32_t channel_bias = ids ? channel_x : channel_dst;
++                if (use_bias) {
++                    if (fusion.x_bias_type == GGML_TYPE_BF16) {
++                        const nv_bfloat16 * xb = (const nv_bfloat16 *) fusion.x_bias + sample_dst * stride_sample_dst + channel_bias * stride_channel_dst;
++                        result += ggml_cuda_cast<float>(xb[row]);
++                    } else {
++                        const float * xb = (const float *) fusion.x_bias + sample_dst * stride_sample_dst + channel_bias * stride_channel_dst;
++                        result += xb[row];
++                    }
++                }
++                if (use_gate) {
++                    float gate_value = acc_gate;
++                    if (use_gate_bias) {
++                        const float * gb = (const float *) fusion.gate_bias + sample_dst * stride_sample_dst + channel_bias * stride_channel_dst;
++                        gate_value += gb[row];
++                    }
++                    switch (active_glu) {
++                        case GGML_GLU_OP_SWIGLU:
++                            result *= ggml_cuda_op_silu_single(gate_value);
++                            break;
++                        case GGML_GLU_OP_GEGLU:
++                            result *= ggml_cuda_op_gelu_single(gate_value);
++                            break;
++                        case GGML_GLU_OP_SWIGLU_OAI:
++                            result = ggml_cuda_op_swiglu_oai_single(gate_value, result);
++                            break;
++                        case GGML_GLU_OP_SWIGLU_CLAMP:
++                            result = ggml_cuda_op_swiglu_clamp_single(gate_value, result, glu_limit);
++                            break;
++                        default:
++                            result = result * gate_value;
++                            break;
++                    }
++                }
++            }
++            const int64_t offset_dst = sample_dst*stride_sample_dst + channel_dst*stride_channel_dst + row;
++            switch (type_dst) {
++                case GGML_TYPE_F32:
++                    ((float *) dst)[offset_dst] = result;
++                    break;
++                case GGML_TYPE_BF16:
++                    ((nv_bfloat16 *) dst)[offset_dst] = ggml_cuda_cast<nv_bfloat16>(result);
++                    break;
++                default:
++                    __trap();
++            }
++        }
++        return;
++    } else {
+     for (int kbx = tid / (qi/vdr); kbx < blocks_per_row_x; kbx += blocks_per_iter) {
+         const int kby = kbx * (qk/QK8_1); // y block index that aligns with kbx
+ 
+@@ -425,6 +699,7 @@ static __global__ void ggml_cuda_mmvq_kernel(
+         default:
+             __trap(); // the host code allows F32 and BF16 results only
+     }
++    }
+ 
+     if constexpr (!has_fusion) {
+         GGML_UNUSED_VARS(use_gate, use_bias, use_gate_bias, use_scale, use_gate_scale, active_glu, glu_limit, gate_bias, x_bias, x_scale, gate_scale, tmp_gate);
