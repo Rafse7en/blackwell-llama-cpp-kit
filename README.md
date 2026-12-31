@@ -19,7 +19,8 @@ Upstream `llama.cpp`'s Blackwell `mmvq` decode configuration (`mmvq-config-black
 
 ### Verified Results (RTX 5060 Ti 16 GB, CUDA 13.5, `sm_120a-real`, Full `P0`)
 - **Pure kernel speedup over upstream `llama.cpp` `sm_120a-real` (same compiler, flags, and clocks):**
-  - 30B `IQ2_M` (`tg64`): `37.99 → 40.16 tok/s` (**+5.7%**, fused `IQ2_S` kernel **+12.0%** faster per Nsight Systems)
+- **Upstream `llama.cpp` base commit:** `4a1463166047b40dcb533ef91d66d15a485e9f75`
+  - 30B `IQ2_M` (`tg64`): `37.99 → 40.16 tok/s` (**+5.7%**, fused `IQ2_S` kernel **+12.0%** faster per Nsight Systems) *(Note: Iter 16 peaked at `40.29 ± 0.14 tok/s` on 30B before adding shared-`y` `IQ4_XS` and the `is_group` fix; Iter 19 ships as the best all-around commit because it pushes 20B `IQ4_XS` to `35.00 tok/s` while staying within 0.3% / run variance on 30B.)*
   - 20B `IQ4_XS` (`tg64`): `33.38 → 35.00 tok/s` (**+4.85%**, **410.8 GB/s = 95.6%** of the `429.9 GB/s` GDDR7 roofline)
 - **Head-to-head vs. LM Studio 2.91.0 (same machine, same GPU clocks, same `-ngl 99 -fa on -c 2048`, `temp=0`, `seed=42`):** the custom `llama-server.exe` wired into White Rabbit is **5.1% to 7.9% faster** than LM Studio 2.91.0 out of the box, and **1.79× to 2.37× faster** with **⚡ DFlash Speculative Decoding** on supported models:
 
@@ -34,6 +35,14 @@ Upstream `llama.cpp`'s Blackwell `mmvq` decode configuration (`mmvq-config-black
 - **Numerical verification (`test-backend-ops` on CUDA0):**
   - `4,125 / 4,125` `MUL_MAT` tests passed
   - `358 / 358` `MUL_MAT_ID` (MoE) tests passed
+
+---
+
+## Before You Touch a Kernel: Check for a `P1` PowerMizer Cap (+31% Bandwidth)
+
+Iterations 1-7 in `docs/ITERATIONS.md` chased a ghost: five completely different CUDA kernel designs all hit an identical ceiling at `69.1-69.4 tok/s` on 4B `Q8_0`. A pure `uint4x4` GDDR7 read probe revealed why: a post-reboot NVIDIA PowerMizer registry override (`PowerMizerEnable` / `PowerMizerLevel=1` / `PerfLevelSrc=0x2222`) had locked the card into degraded **`P1` (`328.1 GB/s`)** instead of **`P0` (`14,201 MHz`, `429.9 GB/s`)**.
+
+Removing those keys and resetting clocks (`nvidia-smi -rgc -rmc -pl 180`) immediately jumped raw GDDR7 bandwidth by **+31.0%** (`328.1 → 429.9 GB/s`) and 4B `Q8_0` decode from `70.48 → 85.02 tok/s` (+20.6%) *before* any kernel edits. Always verify `nvidia-smi --query-gpu=pstate,clocks.mem --format=csv` hits `P0` under load before benchmarking kernels.
 
 ---
 
