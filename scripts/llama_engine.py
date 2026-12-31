@@ -21,8 +21,8 @@ DATA_DIR = ROOT / 'data'
 ENGINE_SETTINGS_PATH = DATA_DIR / 'engine_settings.json'
 DEBUG_LOG_PATH = DATA_DIR / 'debug.log'
 
-DEFAULT_LLAMA_BIN = r'.\build\bin\llama-server.exe'
-DEFAULT_MODELS_DIRS = [r'$env:USERPROFILE\.lmstudio\models']
+DEFAULT_LLAMA_BIN = str(ROOT.parent / 'build' / 'bin' / 'llama-server.exe')
+DEFAULT_MODELS_DIRS = [str(Path.home() / '.lmstudio' / 'models')]
 DEFAULT_LLAMA_PORT = 8080
 
 DEFAULT_PARAMS = {

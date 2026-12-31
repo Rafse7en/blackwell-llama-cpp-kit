@@ -13,8 +13,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$ServerExe = Join-Path $PSScriptRoot "build\bin\llama-server.exe"
-$ModelsRoot = "$env:USERPROFILE\.lmstudio\models"
+$ServerExe = Join-Path $PSScriptRoot "..\build\bin\llama-server.exe"
+$ModelsRoot = Join-Path $env:USERPROFILE ".lmstudio\models"
 
 if (-not (Test-Path $ServerExe)) {
     Write-Host "ERROR: llama-server.exe not found at $ServerExe" -ForegroundColor Red
