@@ -1,5 +1,7 @@
 # Blackwell (`sm_120a`) `llama.cpp` Kernel & Inference Toolkit
 
+![Blackwell sm_120a benchmark: custom kernels vs LM Studio 2.91.0](blackwell-kit-hero.gif)
+
 Hardware-specific CUDA 13.5 `mmvq` decode kernel optimizations for mid-SM NVIDIA Blackwell GPUs (RTX 5060 / 5060 Ti / 5070), plus reusable Windows benchmarking, regression-guard, thermal soak-test, and Python `llama-server` management tools.
 
 ---
@@ -7,6 +9,8 @@ Hardware-specific CUDA 13.5 `mmvq` decode kernel optimizations for mid-SM NVIDIA
 ## Why This Exists
 
 Upstream `llama.cpp`'s Blackwell `mmvq` decode configuration (`mmvq-config-blackwell.cuh`) was tuned for a 170-SM RTX 5090 (`I=1` row/block). On a **36-SM RTX 5060 Ti (16 GB GDDR7, 448 GB/s theoretical / 429.9 GB/s measured pure `uint4×4` read roofline at `P0`)**, that configuration leaves warps idle on tail iterations, pays unnecessary shared-memory reduction overhead, and executes software-emulated `LOP3.LUT` sign-negation on `IQ2_S` / `IQ3_S`.
+
+![Warp per row: upstream config vs White Rabbit](blackwell-kit-kernel-diagram.png)
 
 ### What the Kernel Patch Changes (`patches/blackwell-sm120a-mmvq.patch`)
 1. **Warp-Per-Row Scheduling (`nthreads=128, I=4`, `0 B` SMEM, `0 __syncthreads()`):** Each of the 4 warps in a block independently owns 1 output row across `IQ2_S`, `IQ3_S`, `IQ4_NL`, `IQ4_XS`, `IQ2_XXS`, `IQ2_XS`, `IQ3_XXS`, `Q4_0`, and `Q6_K`.
