@@ -1,0 +1,29 @@
+Raw llama-bench output, iter-19 (custom Blackwell sm_120a-real build, CUDA 13.5)
+Upstream llama.cpp base commit: 4a1463166047b40dcb533ef91d66d15a485e9f75
+Local opt/mmvq HEAD: 44ff3d7032121839a9977db69cc90b32fe531d66
+
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 16283 MiB):
+ggml_cuda_init: driver 13.5, runtime 13.5
+  Device 0: NVIDIA GeForce RTX 5060 Ti, compute capability 12.0, VMM: yes, VRAM: 16283 MiB
+| model                            |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| -------------------------------- | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| muse-glimmer 30B IQ2_M - 2.7 bpw |   9.16 GiB |    27.85 B | CUDA       |  99 |   1 |           pp512 |      1168.27 ± 11.56 |
+| muse-glimmer 30B IQ2_M - 2.7 bpw |   9.16 GiB |    27.85 B | CUDA       |  99 |   1 |            tg64 |         40.16 ± 0.08 |
+build: 4cc5557 (21)
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 16283 MiB):
+ggml_cuda_init: driver 13.5, runtime 13.5
+  Device 0: NVIDIA GeForce RTX 5060 Ti, compute capability 12.0, VMM: yes, VRAM: 16283 MiB
+| model                            |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| -------------------------------- | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| aion ?B IQ4_XS - 4.25 bpw        |  10.93 GiB |    20.36 B | CUDA       |  99 |   1 |           pp512 |      1580.22 ± 11.28 |
+| aion ?B IQ4_XS - 4.25 bpw        |  10.93 GiB |    20.36 B | CUDA       |  99 |   1 |            tg64 |         35.00 ± 0.06 |
+build: 4cc5557 (21)
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 16283 MiB):
+ggml_cuda_init: driver 13.5, runtime 13.5
+  Device 0: NVIDIA GeForce RTX 5060 Ti, compute capability 12.0, VMM: yes, VRAM: 16283 MiB
+| model                            |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| -------------------------------- | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen35 4B Q8_0                   |   4.28 GiB |     4.33 B | CUDA       |  99 |   1 |           pp512 |     6492.51 ± 584.48 |
+| qwen35 4B Q8_0                   |   4.28 GiB |     4.33 B | CUDA       |  99 |   1 |           tg128 |         83.39 ± 0.44 |
+build: 4cc5557 (21)
+CORRECT=True
