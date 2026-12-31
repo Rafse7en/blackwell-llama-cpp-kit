@@ -17,11 +17,16 @@ Upstream `llama.cpp`'s Blackwell `mmvq` decode configuration (`mmvq-config-black
 - **Pure kernel speedup over upstream `llama.cpp` `sm_120a-real` (same compiler, flags, and clocks):**
   - 30B `IQ2_M` (`tg64`): `37.99 → 40.16 tok/s` (**+5.7%**, fused `IQ2_S` kernel **+12.0%** faster per Nsight Systems)
   - 20B `IQ4_XS` (`tg64`): `33.38 → 35.00 tok/s` (**+4.85%**, **410.8 GB/s = 95.6%** of the `429.9 GB/s` GDDR7 roofline)
-- **Head-to-head vs. LM Studio 2.91.0 (CUDA 13, identical `-ngl 99 -fa on -c 2048`, `temp=0`, `seed=42`):**
-  - **+5.1% to +7.9%** faster across 4B `Q8_0`, 20B `IQ4_XS`, 27B `IQ3_S`, and 30B `IQ2_M`.
-- **Breaking past the memory roofline with DFlash speculative decoding (`-md <draft.gguf> -ngld 99`):**
-  - 30B `IQ2_M` + DFlash `Q4_0`: **`65.68 tok/s`** (`69.7%` acceptance, **1.79×** over LM Studio)
-  - 9B `Q8_0` + DFlash `Q4_K_M`: **`110.17 tok/s`** (`75.0%` acceptance, **2.37×** over baseline)
+- **Head-to-head vs. LM Studio 2.91.0 (same machine, same GPU clocks, same `-ngl 99 -fa on -c 2048`, `temp=0`, `seed=42`):** the custom `llama-server.exe` wired into White Rabbit is **5.1% to 7.9% faster** than LM Studio 2.91.0 out of the box, and **1.79× to 2.37× faster** with **⚡ DFlash Speculative Decoding** on supported models:
+
+| Model | LM Studio 2.91.0 | White Rabbit (`sm_120a` server) | Speedup |
+| :--- | :---: | :---: | :---: |
+| **Qwen3.8 27B `IQ3_S`** | `30.61 tok/s` | **`33.03 tok/s`** | **+7.88%** (`1.079×`) |
+| **Muse-Glimmer 30B `IQ2_M`** | `36.77 tok/s` | **`39.66 tok/s`** | **+7.86%** (`1.079×`) |
+| **Relic-Y2K 20B `IQ4_XS`** | `32.47 tok/s` | **`34.59 tok/s`** | **+6.52%** (`1.065×`) |
+| **Qwen3.5 4B `Q8_0`** | `78.30 tok/s` | **`82.28 tok/s`** | **+5.09%** (`1.051×`) |
+| **Muse-Glimmer 30B + ⚡ DFlash** | `36.77 tok/s` *(no DFlash)* | **`65.68 tok/s`** | **+78.6%** (`1.79×`) |
+| **Qwen3.5 9B + ⚡ DFlash** | `46.42 tok/s` *(baseline)* | **`110.17 tok/s`** | **+137.3%** (`2.37×`) |
 - **Numerical verification (`test-backend-ops` on CUDA0):**
   - `4,125 / 4,125` `MUL_MAT` tests passed
   - `358 / 358` `MUL_MAT_ID` (MoE) tests passed
