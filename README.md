@@ -44,6 +44,7 @@ Upstream `llama.cpp`'s Blackwell `mmvq` decode configuration (`mmvq-config-black
 | `patches/blackwell-sm120a-mmvq.patch` | Clean `git diff` against upstream `llama.cpp` (`mmvq.cu` + `mmvq-config-blackwell.cuh`). |
 | `patches/mmvq.cu` & `mmvq-config-blackwell.cuh` | Full modified CUDA kernel files for direct inspection. |
 | `docs/ITERATIONS.md` | Full 19-iteration optimization log (wins, Nsight Systems findings, and 13 failed experiments). |
+| `docs/REPRODUCE.md` | Step-by-step reproduction: build, accuracy check, roofline, benchmark, soak. |
 | `scripts/regression_guard.ps1` | Automated `llama-bench` gate: fails if bandwidth < 95% of your roofline, `pp512` regresses, or any `nvlddmkm` driver error occurs. |
 | `scripts/soak_test.ps1` | Sustained multi-wave thermal, power, P-state, clock, and `nvlddmkm` stability soak test with CSV logging and auto-abort at 85 °C. |
 | `scripts/launch_llama_server.ps1` | Interactive GGUF model picker that auto-detects matching DFlash draft models and launches `llama-server.exe`. |
