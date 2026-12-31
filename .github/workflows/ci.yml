@@ -17,7 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Clone upstream llama.cpp
-        run: git clone --depth 1 https://github.com/ggml-org/llama.cpp.git upstream
+        run: |
+          git init upstream && cd upstream
+          git remote add origin https://github.com/ggml-org/llama.cpp.git
+          git fetch --depth 1 origin 4a1463166047b40dcb533ef91d66d15a485e9f75
+          git checkout FETCH_HEAD
       - name: Patch applies cleanly
         run: |
           cd upstream
