@@ -1,0 +1,83 @@
+# Blackwell (`sm_120a`) `llama.cpp` Kernel & Inference Toolkit
+
+Hardware-specific CUDA 13.5 `mmvq` decode kernel optimizations for mid-SM NVIDIA Blackwell GPUs (RTX 5060 / 5060 Ti / 5070), plus reusable Windows benchmarking, regression-guard, thermal soak-test, and Python `llama-server` management tools.
+
+---
+
+## Why This Exists
+
+Upstream `llama.cpp`'s Blackwell `mmvq` decode configuration (`mmvq-config-blackwell.cuh`) was tuned for a 170-SM RTX 5090 (`I=1` row/block). On a **36-SM RTX 5060 Ti (16 GB GDDR7, 448 GB/s theoretical / 429.9 GB/s measured pure `uint4×4` read roofline at `P0`)**, that configuration leaves warps idle on tail iterations, pays unnecessary shared-memory reduction overhead, and executes software-emulated `LOP3.LUT` sign-negation on `IQ2_S` / `IQ3_S`.
+
+### What the Kernel Patch Changes (`patches/blackwell-sm120a-mmvq.patch`)
+1. **Warp-Per-Row Scheduling (`nthreads=128, I=4`, `0 B` SMEM, `0 __syncthreads()`):** Each of the 4 warps in a block independently owns 1 output row across `IQ2_S`, `IQ3_S`, `IQ4_NL`, `IQ4_XS`, `IQ2_XXS`, `IQ2_XS`, `IQ3_XXS`, `Q4_0`, and `Q6_K`.
+2. **4-Instruction Carry-Free Sign Bit-Hack (`IQ2_S` & `IQ3_S`):** Replaces emulated `__vcmpne4` / `__vsub4` with `b = (n * 0x00204081u) & 0x01010101u; (gp ^ (b * 0xFFu)) + b` + `__ldg` grid loads, cutting `LOP3.LUT` instructions by >50% with zero shared-memory overhead.
+3. **Shared-`y` Register Caching:** Loads `block_q8_1` activations once in registers and reuses them across both `vx` (`up`) and `vgate` (`gate`) in fused SwiGLU/GeGLU FFN kernels (`IQ2_S`, `IQ3_S`, `IQ4_NL`, `IQ4_XS`).
+
+### Verified Results (RTX 5060 Ti 16 GB, CUDA 13.5, `sm_120a-real`, Full `P0`)
+- **Pure kernel speedup over upstream `llama.cpp` `sm_120a-real` (same compiler, flags, and clocks):**
+  - 30B `IQ2_M` (`tg64`): `37.99 → 40.16 tok/s` (**+5.7%**, fused `IQ2_S` kernel **+12.0%** faster per Nsight Systems)
+  - 20B `IQ4_XS` (`tg64`): `33.38 → 35.00 tok/s` (**+4.85%**, **410.8 GB/s = 95.6%** of the `429.9 GB/s` GDDR7 roofline)
+- **Head-to-head vs. LM Studio 2.91.0 (CUDA 13, identical `-ngl 99 -fa on -c 2048`, `temp=0`, `seed=42`):**
+  - **+5.1% to +7.9%** faster across 4B `Q8_0`, 20B `IQ4_XS`, 27B `IQ3_S`, and 30B `IQ2_M`.
+- **Breaking past the memory roofline with DFlash speculative decoding (`-md <draft.gguf> -ngld 99`):**
+  - 30B `IQ2_M` + DFlash `Q4_0`: **`65.68 tok/s`** (`69.7%` acceptance, **1.79×** over LM Studio)
+  - 9B `Q8_0` + DFlash `Q4_K_M`: **`110.17 tok/s`** (`75.0%` acceptance, **2.37×** over baseline)
+- **Numerical verification (`test-backend-ops` on CUDA0):**
+  - `4,125 / 4,125` `MUL_MAT` tests passed
+  - `358 / 358` `MUL_MAT_ID` (MoE) tests passed
+
+---
+
+## Contents
+
+| Path | Description |
+| :--- | :--- |
+| `patches/blackwell-sm120a-mmvq.patch` | Clean `git diff` against upstream `llama.cpp` (`mmvq.cu` + `mmvq-config-blackwell.cuh`). |
+| `patches/mmvq.cu` & `mmvq-config-blackwell.cuh` | Full modified CUDA kernel files for direct inspection. |
+| `docs/ITERATIONS.md` | Full 19-iteration optimization log (wins, Nsight Systems findings, and 13 failed experiments). |
+| `scripts/regression_guard.ps1` | Automated `llama-bench` gate: fails if bandwidth < 95% of your roofline, `pp512` regresses, or any `nvlddmkm` driver error occurs. |
+| `scripts/soak_test.ps1` | Sustained multi-wave thermal, power, P-state, clock, and `nvlddmkm` stability soak test with CSV logging and auto-abort at 85 °C. |
+| `scripts/launch_llama_server.ps1` | Interactive GGUF model picker that auto-detects matching DFlash draft models and launches `llama-server.exe`. |
+| `scripts/llama_engine.py` | Zero-dependency pure-Python GGUF header metadata reader (reads native max context, layer count, MoE expert count in ~2 ms/file) + `llama-server.exe` lifecycle manager + unified ring-buffer debugger. |
+| `GITHUB_DETAILS.md` | Ready-to-paste GitHub repo name, description, topics, release notes, and publish commands. |
+
+---
+
+## Quick Start: Applying the Patch & Building
+
+```powershell
+git clone https://github.com/ggml-org/llama.cpp.git
+cd llama.cpp
+git apply path\to\patches\blackwell-sm120a-mmvq.patch
+
+cmake -B build -G Ninja `
+  -DCMAKE_BUILD_TYPE=Release `
+  -DGGML_CUDA=ON `
+  -DCMAKE_CUDA_ARCHITECTURES=120a-real `
+  -DGGML_CUDA_FA_ALL_QUANTS=ON `
+  -DGGML_CUDA_F16=ON `
+  -DGGML_NATIVE=ON
+
+cmake --build build --target llama-server llama-bench test-backend-ops -j 12
+```
+
+### Verify Numerical Accuracy
+```powershell
+.\build\bin\test-backend-ops.exe test -b CUDA0 -o MUL_MAT
+.\build\bin\test-backend-ops.exe test -b CUDA0 -o MUL_MAT_ID
+```
+
+### Run Regression Guard & Soak Test
+```powershell
+# Adjust -RooflineGBs to your GPU's measured GDDR bandwidth and pass your GGUF path
+.\scripts\regression_guard.ps1 -Model "D:\models\your-model.gguf" -RooflineGBs 429.9
+
+# 30-minute sustained thermal & stability soak test
+.\scripts\soak_test.ps1 -Model "D:\models\your-model.gguf" -Minutes 30 -MaxTempC 85
+```
+
+---
+
+## License
+
+MIT License (scripts, docs, and tooling). The `llama.cpp` kernel patch follows `llama.cpp`'s upstream MIT license.
