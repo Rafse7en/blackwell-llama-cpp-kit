@@ -1,0 +1,42 @@
+name: CI
+
+# Honest scope: GitHub-hosted runners have no RTX 5060 Ti, so CI cannot
+# validate the performance claims. It verifies what can be verified without
+# the GPU: the patch applies cleanly to upstream llama.cpp, and every script
+# in the kit parses. Performance reproduction is docs/REPRODUCE.md, on real
+# hardware.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  patch-applies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone upstream llama.cpp
+        run: git clone --depth 1 https://github.com/ggml-org/llama.cpp.git upstream
+      - name: Patch applies cleanly
+        run: |
+          cd upstream
+          git apply --check ../patches/blackwell-sm120a-mmvq.patch
+
+  scripts-parse:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell scripts parse
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem scripts/*.ps1 | ForEach-Object {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors) { Write-Host "PARSE FAIL: $($_.Name)"; $errors | ForEach-Object { Write-Host $_.Message }; $failed = $true }
+            else { Write-Host "OK: $($_.Name)" }
+          }
+          if ($failed) { exit 1 }
+      - name: Python scripts compile
+        run: python -m py_compile scripts/llama_engine.py
