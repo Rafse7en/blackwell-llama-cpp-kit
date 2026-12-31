@@ -1,4 +1,4 @@
-﻿diff --git a/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh b/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh
+diff --git a/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh b/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh
 index 837be2e..77c3272 100644
 --- a/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh
 +++ b/ggml/src/ggml-cuda/mmvq-config-blackwell.cuh
