@@ -37,6 +37,22 @@ Upstream `llama.cpp`'s Blackwell `mmvq` decode configuration (`mmvq-config-black
 
 ---
 
+## Blackwell Compatibility
+
+Compiles and runs on all Blackwell GPUs: RTX 5060, 5060 Ti, 5070, 5070 Ti, 5080, 5090. The difference is which optimizations help every card and which are tuned for mid-SM cards.
+
+Helps all Blackwell (`sm_120a`) GPUs, 5060 through 5090:
+- 4-instruction carry-free sign bit-hack on `IQ2_S` / `IQ3_S`, cuts `LOP3.LUT` instructions by over 50%
+- Shared-`y` fused SwiGLU register caching (`IQ2_S`, `IQ3_S`, `IQ4_NL`, `IQ4_XS`)
+- Eliminated shared-memory reduction and `__syncthreads()` overhead
+
+Tuned for mid-SM Blackwell (RTX 5060 / 5060 Ti / 5070, roughly 30 to 48 SMs):
+- Warp-Per-Row (`I=4` rows/block). On a 36-SM 5060 Ti, `nrows / 4` still saturates all 36 SMs while cutting tail-warp idleness. On a 170-SM RTX 5090, `I=4` works and passes every test, but on smaller layers (`nrows ≤ 4096`) it launches 4x fewer blocks, so 5090 owners should benchmark `I=4` against upstream `I=1` on their own card.
+
+Datacenter Blackwell (`sm_100` / B200) and GB10 (`sm_121`): the kernel code is portable. Change `-DCMAKE_CUDA_ARCHITECTURES=120a-real` to `100a-real` or `121a-real` at build time.
+
+In short: compatible across Blackwell, biggest guaranteed speedup on mid-range cards where upstream's 5090-tuned defaults leave the most on the table.
+
 ## Contents
 
 | Path | Description |
